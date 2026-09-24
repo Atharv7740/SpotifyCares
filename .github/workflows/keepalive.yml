@@ -1,21 +1,29 @@
 name: keepalive
 
-# Render's free tier spins a web service down after 15 minutes of inactivity, and the
-# next visitor waits ~30-60 s on Render's own "application loading" splash before our
-# process exists. Pinging /healthz every 10 minutes keeps the instance warm so a
-# reviewer never lands on that screen.
+# Backup keep-alive for the Render free tier, which spins the service down after
+# 15 min of inactivity. The next visitor then waits ~30-60 s on Render's splash
+# screen before our process exists.
 #
-# Caveats worth knowing (also in README.md):
-#   - GitHub's cron is best-effort and can slip 5-15 min under load. Hence 10 min,
-#     not 14 - a slipped run still lands inside the 15 min idle window.
-#   - Scheduled workflows are auto-disabled after 60 days of repo inactivity.
-#   - Render free allows ~750 instance-hours/month per workspace; 24*31 = 744, so this
-#     fits exactly one always-awake service. If another free service shares the
-#     workspace, narrow the schedule to review hours instead, e.g. "*/10 6-23 * * *".
+# The PRIMARY keep-alive is an external pinger (cron-job.org) hitting /healthz
+# every 5 min. This workflow is the fallback for when that has an outage.
+#
+# It is deliberately not the primary, because GitHub's scheduler is best-effort
+# and queues free-tier jobs behind paid load. Measured over 59 scheduled runs at
+# a requested */10: median gap 15 min, max 40 min, and 51% of gaps exceeded the
+# 15 min window - so half the time the service slept anyway. */5 here narrows
+# that, but it cannot be relied on alone.
+#
+# Diagnosing from the run list: a job lasting ~6 s means the service was already
+# awake; ~37 s means this ping had to wake a sleeping container, i.e. a visitor
+# arriving then would have hit the splash screen.
+#
+# Note: Render free allows ~750 instance-hours/month per workspace and 24*31 =
+# 744, so an always-awake service fits exactly one. If another free service
+# shares the workspace, restrict this to review hours, e.g. "*/5 6-23 * * *".
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +40,6 @@ jobs:
     steps:
       - name: Ping /healthz
         run: |
-          # --max-time 60: a cold ping is slow by definition - that is the ping doing
-          # its job, not a failure. -f so a 5xx still fails the run.
+          # --max-time 60: a cold ping is slow by definition - that is the ping
+          # doing its job, not a failure. -f so a 5xx still fails the run.
           curl -sSf --max-time 60 https://spotifycares.onrender.com/healthz
