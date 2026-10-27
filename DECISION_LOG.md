@@ -54,7 +54,7 @@ Non-obvious choices made during this build. Format: decision → why → what it
     reference. Cost: ~90 minutes of manual rating; safety validation
     still needs a red-team sample I didn't build.
 
-12. **Interactive UI (FastAPI + vanilla-JS) included even though the brief only asks for a runnable pipeline.**
+12. **Interactive UI (FastAPI + vanilla-JS) included on top of the runnable pipeline.**
     Built as a visualisation of the four pipeline stages: Spotify-styled rail-checkpoint layout, real per-stage timing via four dedicated endpoints, and a benchmark panel that loads from the same `headline.json` the CLI produces so the UI and CLI can't drift. Cost: ~350 lines of frontend code and one FastAPI + Uvicorn dependency; no impact on the required deliverables.
 
 13. **Four dedicated `/api/{classify,retrieve,draft,decide}` endpoints, not one monolithic `/api/agent`.**

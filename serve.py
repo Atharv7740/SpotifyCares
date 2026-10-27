@@ -47,7 +47,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Hiver × SpotifyCares", lifespan=lifespan)
+app = FastAPI(title="SpotifyCares Support Agent", lifespan=lifespan)
 
 
 class TweetIn(BaseModel):

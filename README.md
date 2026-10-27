@@ -1,8 +1,12 @@
-# Hiver Support Agent — SpotifyCares
+# SpotifyCares — LLM support agent with evaluation
 
-Take-home for the Hiver SDE Intern application. A Python service that classifies incoming customer tweets, drafts replies grounded in Spotify's real historical support conversations (RAG), and decides whether to auto-send or escalate to a human.
+A Python service that classifies incoming customer tweets, drafts replies grounded in Spotify's real historical support conversations (RAG), and decides whether to auto-send or escalate to a human.
 
 **Author:** Atharv Tripathi
+
+Independent project, not affiliated with Spotify. Built on the public
+[Customer Support on Twitter](https://www.kaggle.com/datasets/thoughtvector/customer-support-on-twitter)
+dataset, filtered to the `@SpotifyCares` account.
 
 ## Headline results
 
@@ -186,7 +190,7 @@ at this scale.
 
 Every LLM call is cached to `data/processed/llm_cache.sqlite` keyed on `SHA256(provider|model|prompt|schema)`, so `make demo` reproduces the same numbers across runs and iteration is free after the first pass.
 
-## Deliverables (per assignment)
+## What's in the repo
 
 | deliverable | file | notes |
 |---|---|---|
