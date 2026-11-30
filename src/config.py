@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 
@@ -16,8 +17,10 @@ STATS_JSON = DATA_PROCESSED / "stats.json"
 CLUSTER_SAMPLES = DATA_PROCESSED / "cluster_samples.md"
 INTENT_DEFINITIONS = DATA_PROCESSED / "intent_definitions.md"
 RETRIEVAL_INDEX = DATA_PROCESSED / "retrieval_index.npz"
-CACHE_DB = DATA_PROCESSED / "llm_cache.sqlite"
-LLM_CALLS_LOG = DATA_PROCESSED / "llm_calls.jsonl"
+# Vercel functions can only write to /tmp; locally the cache and call log live in data/processed.
+_RUNTIME_DIR = Path("/tmp") if os.environ.get("VERCEL") else DATA_PROCESSED
+CACHE_DB = _RUNTIME_DIR / "llm_cache.sqlite"
+LLM_CALLS_LOG = _RUNTIME_DIR / "llm_calls.jsonl"
 
 GOLDEN_SET = DATA_GOLDEN / "golden_set.jsonl"
 
