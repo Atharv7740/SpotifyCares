@@ -16,6 +16,7 @@ from src.classify import classify
 from src.decide import decide
 from src.draft import draft
 from src.retrieve import top_k_cosine_vec
+from src.judge import judge
 
 _index_ready = False
 
@@ -138,8 +139,6 @@ class JudgeIn(BaseModel):
 
 @app.post("/api/judge")
 def judge_endpoint(payload: JudgeIn) -> dict:
-    from eval.judge import judge
-
     t0 = time.time()
     r = judge(payload.tweet, payload.retrieved, payload.reply)
     r["latency_ms"] = int((time.time() - t0) * 1000)
@@ -167,12 +166,16 @@ def healthz() -> dict:
 
 @app.get("/api/metrics")
 def metrics_endpoint() -> dict:
-    headline_json = config.EVAL_RESULTS / "headline.json"
-    cost = config.EVAL_RESULTS / "cost_latency.json"
-    return {
-        "benchmark": json.loads(headline_json.read_text()) if headline_json.exists() else None,
-        "cost_latency": json.loads(cost.read_text()) if cost.exists() else None,
-    }
+    # eval/results is the source of truth locally; the deployed function doesn't ship
+    # eval/, so fall back to the committed snapshot in data/processed/eval_snapshot.
+    def _load(name: str):
+        for d in (config.EVAL_RESULTS, config.EVAL_SNAPSHOT):
+            f = d / name
+            if f.exists():
+                return json.loads(f.read_text())
+        return None
+
+    return {"benchmark": _load("headline.json"), "cost_latency": _load("cost_latency.json")}
 
 
 @app.get("/api/sample_tweets")

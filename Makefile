@@ -30,6 +30,7 @@ ui:
 
 full-eval:
 	$(PY) -m eval.run_eval
+	mkdir -p data/processed/eval_snapshot && cp eval/results/headline.json eval/results/cost_latency.json data/processed/eval_snapshot/
 
 test:
 	$(PY) -m pytest tests/ -x

@@ -8,6 +8,7 @@ DATA_RAW = REPO_ROOT / "data" / "raw"
 DATA_PROCESSED = REPO_ROOT / "data" / "processed"
 DATA_GOLDEN = REPO_ROOT / "data" / "golden"
 EVAL_RESULTS = REPO_ROOT / "eval" / "results"
+EVAL_SNAPSHOT = DATA_PROCESSED / "eval_snapshot"  # copy of the UI-facing results for the web deploy
 
 TWCS_CSV = DATA_RAW / "twcs.csv"
 THREADS_PARQUET = DATA_PROCESSED / "threads.parquet"
