@@ -24,7 +24,7 @@ class LLMClient:
         self._gemini = None
         gkey = os.environ.get("GOOGLE_API_KEY")
         if gkey:
-            # ponytail: imported here, not at module scope — google.genai pulls in
+            # imported here, not at module scope — google.genai pulls in
             # aiohttp + httpx and costs ~1 s of import on a cold start. The hosted
             # demo is Groq-only, so it should never pay for it.
             from google import genai
@@ -106,7 +106,7 @@ class LLMClient:
             except Exception as e:
                 if attempt == 4:
                     raise
-                # ponytail: longer waits on 503 UNAVAILABLE; keep short for other errors
+                # longer waits on 503 UNAVAILABLE; keep short for other errors
                 time.sleep(15 if "503" in str(e) else 2**attempt)
         raise RuntimeError("gemini unreachable")
 

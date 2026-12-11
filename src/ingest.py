@@ -60,7 +60,7 @@ def build_threads() -> None:
 
 
 def _clean(text: str) -> str:
-    # ponytail: strip @-mentions and URLs; anything smarter is out of scope for retrieval quality
+    # strip @-mentions and URLs; anything smarter is out of scope for retrieval quality
     import re
 
     text = re.sub(r"@\w+", "", text)

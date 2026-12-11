@@ -40,7 +40,7 @@ def _run_system(name: str, fn, golden: list[dict]) -> list[dict]:
 
 
 def _judge_replies(name: str, results: list[dict]) -> list[dict]:
-    # ponytail: stop cleanly on rate-limit so we can truncate to the last completed
+    # stop cleanly on rate-limit so we can truncate to the last completed
     # multiple of 10 across systems, instead of crashing the whole eval.
     scored = []
     for r in tqdm(results, desc=f"judge {name}"):
@@ -107,7 +107,7 @@ def main() -> None:
         results = _run_system(name, fn, golden)
         scored_by_system[name] = _judge_replies(name, results)
 
-    # ponytail: align all systems to the smallest completed count rounded down to
+    # align all systems to the smallest completed count rounded down to
     # the nearest multiple of 10 — keeps per-system comparisons apples-to-apples
     # even when rate-limits cut some systems' judge phase short.
     min_completed = min(len(s) for s in scored_by_system.values())

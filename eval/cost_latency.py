@@ -41,7 +41,7 @@ def summarize(n_decisions: int) -> dict:
 
 
 def _breakeven(cost_per_1k: float) -> str:
-    # ponytail: single break-even example, not a full sensitivity table
+    # single break-even example, not a full sensitivity table
     if cost_per_1k == 0:
         return "cost is $0 on free tier — break-even is any auto-handle rate > 0"
     human_cost_per_ticket = 2.00

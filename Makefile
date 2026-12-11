@@ -1,4 +1,4 @@
-.PHONY: setup check-llm ingest intents label demo full-eval test clean ui
+.PHONY: setup check-llm ingest intents label eval-quick eval test clean ui
 
 VENV = .venv
 PY = $(VENV)/bin/python
@@ -21,14 +21,13 @@ intents:
 label:
 	$(PY) -m tools.label
 
-demo:
+eval-quick:
 	$(PY) -m eval.run_eval --subset 20
 
 ui:
 	$(PY) serve.py
 
-
-full-eval:
+eval:
 	$(PY) -m eval.run_eval
 	mkdir -p data/processed/eval_snapshot && cp eval/results/headline.json eval/results/cost_latency.json data/processed/eval_snapshot/
 

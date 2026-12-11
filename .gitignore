@@ -10,7 +10,7 @@ __pycache__/
 build/
 dist/
 
-# raw dataset — reviewer downloads from Kaggle themselves (~493MB)
+# raw dataset, downloaded from Kaggle (~493MB)
 data/raw/
 
 # transient SQLite journal files (regenerated at runtime)
@@ -23,5 +23,8 @@ data/processed/llm_cache.sqlite
 # per-run LLM call log (cache DB has the same info in reproducible form)
 data/processed/llm_calls.jsonl
 
-# internal planning docs, not part of the submission
+# written by src/intents.py
+data/processed/cluster_samples.md
+
+# private notes
 docs/

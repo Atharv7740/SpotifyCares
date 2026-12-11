@@ -131,7 +131,7 @@ def _label_all_threads(df, model) -> None:
 def _intent_centroid(name: str, vecs, df, model):
     import numpy as np
 
-    # ponytail: seed centroid = embedding of the intent definition; refine only if per-intent recall is bad
+    # seed centroid = embedding of the intent definition; refine only if per-intent recall is bad
     definition = next(i["definition"] for i in INTENTS if i["name"] == name)
     return model.encode([f"{name}: {definition}"], normalize_embeddings=True)[0]
 

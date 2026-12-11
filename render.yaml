@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: hiver-support-agent
+    name: spotifycares
     runtime: python
     # requirements-web.txt, not requirements.txt: the serving path never imports
     # torch / sentence-transformers / sklearn / pandas, and leaving them out keeps the

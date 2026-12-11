@@ -14,6 +14,12 @@ function getEmbedder() {
   return _embedPromise;
 }
 
+const SYSTEM_NAMES = {
+  ours: "SpotifyCares",
+  strong: "Keyword search (BM25)",
+  trivial: "Always send to a human",
+};
+
 const STEPS = ["classify", "retrieve", "draft", "decide"];
 
 async function loadSamples() {
@@ -36,7 +42,7 @@ async function loadMetrics() {
 
   // benchmark render
   if (!m.benchmark) {
-    $("benchmark").innerHTML = `<div class="bench-empty">run <code>make full-eval</code> to populate</div>`;
+    $("benchmark").innerHTML = `<div class="bench-empty">No results yet.</div>`;
     return;
   }
   renderBenchmark(m.benchmark, m.cost_latency);
@@ -47,9 +53,9 @@ function renderBenchmark(b, cl) {
     `<span class="tiny" style="margin-left:8px">(n=${b.n})</span>`;
 
   const metrics = [
-    ["Intent Acc", "intent_accuracy", (v) => `${(v * 100).toFixed(0)}%`],
+    ["Understands message", "intent_accuracy", (v) => `${(v * 100).toFixed(0)}%`],
     ["Macro F1", "intent_macro_f1", (v) => v.toFixed(2)],
-    ["Reply (judge)", "reply_judge_avg", (v) => v.toFixed(2)],
+    ["Reply score (1-5)", "reply_judge_avg", (v) => v.toFixed(2)],
     ["Escalation F1", "escalation_f1", (v) => v.toFixed(2)],
   ];
 
@@ -66,7 +72,7 @@ function renderBenchmark(b, cl) {
           return `<td class="num${isBest ? " best" : ""}">${fmt(s[key])}</td>`;
         })
         .join("");
-      return `<tr class="${s.name === "ours" ? "ours" : ""}"><td>${s.name}</td>${cells}</tr>`;
+      return `<tr class="${s.name === "ours" ? "ours" : ""}"><td>${SYSTEM_NAMES[s.name] || s.name}</td>${cells}</tr>`;
     })
     .join("");
 
@@ -74,7 +80,7 @@ function renderBenchmark(b, cl) {
     <table class="bench-table">
       <thead>
         <tr>
-          <th>System</th>
+          <th>Method</th>
           ${metrics.map(([label]) => `<th>${label}</th>`).join("")}
         </tr>
       </thead>
@@ -102,7 +108,7 @@ function renderBenchmark(b, cl) {
         ${costHtml}
       </div>
       <div>
-        <div class="sub-h">reply quality (ours, 1-5)</div>
+        <div class="sub-h">reply quality (1-5)</div>
         <div class="dim-list">${bars}</div>
       </div>
     </div>`;
@@ -266,8 +272,8 @@ async function warmup() {
         ? `downloading the embedding model — ${Math.round(pct)}%`
         : "loading the embedding model…",
       why: isFullDownload
-        ? `${MODEL_LABEL} (${(total / 1e6).toFixed(0)} MB) runs in your browser, so your text never leaves this machine. One-time download — cached for future visits.`
-        : `${MODEL_LABEL} runs in your browser, so your text never leaves this machine. Mostly cached already.`,
+        ? `${MODEL_LABEL} (${(total / 1e6).toFixed(0)} MB) runs in your browser. One-time download — cached for future visits.`
+        : `${MODEL_LABEL} runs in your browser. Mostly cached already.`,
       pct,
     });
   });
@@ -431,7 +437,7 @@ async function runAgent() {
       : `<span style="color:var(--green)">free tier</span>`;
     $("reply-meta").innerHTML =
       `total: ${totalMs} ms · ${totalTokens} tokens · ${costTxt}
-       <div id="live-judge" class="tiny" style="margin-top:10px">judging this reply…</div>`;
+       <div id="live-judge" class="tiny" style="margin-top:10px">scoring this reply…</div>`;
     $("reply-card").classList.remove("hidden");
 
     // Live judge on this specific reply (async, doesn't block UI)
@@ -452,11 +458,11 @@ async function runAgent() {
           <div class="sub-h" style="margin-top:12px">reply quality for this reply</div>
           <div class="dim-list">${bars}</div>
           <div class="tiny" style="margin-top:6px">
-            single-reply judge score in ${j.latency_ms} ms — see benchmark below for aggregate (n=100)
+            scored by an LLM in ${j.latency_ms} ms
           </div>`;
       })
       .catch((e) => {
-        $("live-judge").innerHTML = `<span style="color:var(--red)">judge failed: ${e.message}</span>`;
+        $("live-judge").innerHTML = `<span style="color:var(--red)">scoring failed: ${e.message}</span>`;
       });
   } catch (e) {
     console.error(e);

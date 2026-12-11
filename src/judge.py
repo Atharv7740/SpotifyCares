@@ -23,7 +23,7 @@ _SCHEMA = {
 
 
 def _examples_block(retrieved: list[dict]) -> str:
-    # ponytail: use top-1 reference for groundedness scoring;
+    # use top-1 reference for groundedness scoring;
     # top-3 doubled judge cost per call without materially changing scores on a spot-check.
     if not retrieved:
         return "(no retrieved reference reply)"
@@ -97,7 +97,7 @@ def judge(customer_text: str, retrieved: list[dict], reply: str) -> dict:
             r[k] = max(1, min(5, int(r[k])))
         return r
     except Exception as e:
-        # ponytail: skip individual failed judgings (e.g. JSON validation) with neutral 3s
+        # skip individual failed judgings (e.g. JSON validation) with neutral 3s
         return {
             "helpfulness": 3, "helpfulness_reason": f"judge_error: {type(e).__name__}",
             "groundedness": 3, "groundedness_reason": "judge_error",

@@ -19,7 +19,7 @@ name: keepalive
 #
 # Note: Render free allows ~750 instance-hours/month per workspace and 24*31 =
 # 744, so an always-awake service fits exactly one. If another free service
-# shares the workspace, restrict this to review hours, e.g. "*/5 6-23 * * *".
+# shares the workspace, run this only part of the day, e.g. "*/5 6-23 * * *".
 
 on:
   schedule:
